@@ -1,0 +1,102 @@
+PASS decode
+PASS inventory
+PASS decode
+PASS a.mp3 0.458229166666667
+PASS Space
+PASS MCI open
+PASS Space
+PASS paused
+PASS Space
+PASS resumed
+PASS Escape
+PASS stop
+PASS S
+PASS S, Control
+PASS point
+PASS decode
+PASS b.ogg 0.4
+PASS Space
+PASS MCI open
+PASS Space
+PASS paused
+PASS Space
+PASS resumed
+PASS Escape
+PASS stop
+PASS S
+PASS S, Control
+PASS point
+PASS decode
+PASS c.flac 0.4
+PASS Space
+PASS MCI open
+PASS Space
+PASS paused
+PASS Space
+PASS resumed
+PASS Escape
+PASS stop
+PASS S
+PASS S, Control
+PASS point
+PASS decode
+PASS play.wav 0.4
+PASS Space
+PASS MCI open
+PASS Space
+PASS paused
+PASS Space
+PASS resumed
+PASS Escape
+PASS stop
+PASS S
+PASS S, Control
+PASS point
+PASS decode
+PASS sub\play.wav 0.4
+PASS Space
+PASS MCI open
+PASS Space
+PASS paused
+PASS Space
+PASS resumed
+PASS Escape
+PASS stop
+PASS S
+PASS S, Control
+PASS point
+PASS Space
+PASS loop
+PASS Space
+PASS loop pause
+PASS Space
+PASS Escape
+PASS NumPad2
+PASS whole
+PASS Return
+PASS filter
+PASS csv
+PASS cancel category deletion
+PASS delete category
+PASS D1
+PASS Up
+PASS Down
+PASS Delete
+PASS Return
+PASS delete assignment
+PASS A
+PASS decode
+PASS D
+PASS decode
+PASS search
+PASS text input guard
+PASS legacy and duplicate
+PASS decode
+PASS reload a.mp3
+PASS reload b.ogg
+PASS reload c.flac
+PASS reload play.wav
+PASS reload sub\play.wav
+PASS category persistence
+DONE
+PASS hashes, CSV, JSON, legacy values, backup
