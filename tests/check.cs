@@ -91,6 +91,38 @@ class Check
         }
     }
 
+    static void CheckWaveform(int frames)
+    {
+        // One opposite-polarity stereo impulse at the last frame detects truncation.
+        using (var stream = new MemoryStream())
+        using (var writer = new BinaryWriter(stream))
+        {
+            int size = frames * 4;
+            writer.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+            writer.Write(36 + size);
+            writer.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
+            writer.Write(16);
+            writer.Write((short)1);
+            writer.Write((short)2);
+            writer.Write(48000);
+            writer.Write(192000);
+            writer.Write((short)4);
+            writer.Write((short)16);
+            writer.Write(System.Text.Encoding.ASCII.GetBytes("data"));
+            writer.Write(size);
+            stream.Position = 44 + size - 4;
+            writer.Write((short)12000);
+            writer.Write((short)-15000);
+            var wave = Run("DecodeWave", stream.ToArray(), Field("waveLoadGeneration"));
+            var left = (short[])Get(wave, "LMax");
+            var right = (short[])Get(wave, "RMin");
+            Assert(left.Length == 4096 && right.Length == 4096 &&
+                left[4095] == 12000 && right[4095] == -15000 &&
+                left.Take(4095).All(v => v == 0) && right.Take(4095).All(v => v == 0),
+                "waveform final stereo frame " + frames);
+        }
+    }
+
     [STAThread]
     static void Main(string[] args)
     {
@@ -100,6 +132,8 @@ class Check
         var root = Path.GetFullPath(args[1]);
         f = (Form)Activator.CreateInstance(t, root);
         WaitDecode();
+        foreach (int frames in new[] { 524287, 524288, 524289, 576000, 2880000 })
+            CheckWaveform(frames);
         ShowLayout();
         var list = (ListView)Field("list");
         Assert(list.Items.Count == 5, "inventory");

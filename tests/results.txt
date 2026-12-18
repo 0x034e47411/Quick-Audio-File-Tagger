@@ -1,4 +1,9 @@
 PASS decode
+PASS waveform final stereo frame 524287
+PASS waveform final stereo frame 524288
+PASS waveform final stereo frame 524289
+PASS waveform final stereo frame 576000
+PASS waveform final stereo frame 2880000
 PASS inventory
 PASS decode
 PASS a.mp3 0.458229166666667

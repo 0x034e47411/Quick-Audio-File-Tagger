@@ -4,7 +4,7 @@ An English Windows app for reviewing audio by ear, marking timestamps and taggin
 
 ## Try the example project
 
-[Download QAFT-Test.zip — usage example](https://github.com/0x034e47411/Quick-Audio-File-Tagger/releases/download/v0.1.1/QAFT-Test.zip) to practice on 12 synthetic clips (2 min 55 s). It includes the app, seven preset categories, a blank project and an answer key. No game recordings are included. The short guide inside the ZIP is in Traditional Chinese. Follow the English walkthrough below.
+[Download QAFT-Test.zip — usage example](https://github.com/0x034e47411/Quick-Audio-File-Tagger/releases/download/v0.1.2/QAFT-Test.zip) to practice on 12 synthetic clips (2 min 55 s). It includes the app, seven preset categories, a blank project and an answer key. No game recordings are included. The short guide inside the ZIP is in Traditional Chinese. Follow the English walkthrough below.
 
 ### Open the project
 
@@ -13,7 +13,7 @@ An English Windows app for reviewing audio by ear, marking timestamps and taggin
 3. Look for **12 files** and **Click** as the first category. If you see **General**, reopen the exact folder containing `.quick-audio/marks.json`. Keep that file in place even though the project starts with no tags.
 4. Lower the app volume before pressing **Space**. Stereo headphones help with the left and right cues.
 
-**Use the bundled EXE for these exercises.** Its title ends in **+ local waveform fix**. It uses 64-bit arithmetic for waveform indexing so the longer examples load. The original v0.1.1 standalone EXE and Portable.zip can fail on clips longer than about 10.9 seconds at 48 kHz. They remain unchanged. WaveformFix.cs is the replacement source for QuickAudioFileTagger.cs, included for reference.
+**The example, Portable.zip and standalone download use the same v0.1.2 executable.** This version fixes a waveform indexing overflow that could prevent v0.1.1 from loading clips longer than about 10.9 seconds at 48 kHz. Try the 60-second clip in **05 Endurance** to see the full waveform.
 
 ### Tag your first three clips
 
@@ -56,7 +56,7 @@ To repeat the exercise without losing your work, close the app and extract the o
 
 ## Download and upgrade
 
-Download [Portable.zip](https://github.com/0x034e47411/Quick-Audio-File-Tagger/releases/download/v0.1.1/Portable.zip) and extract it to a writable directory. Close the previous version before replacing the executable. Open the same audio folder to reuse your project. Version 0.1.1 uses English for app controls, messages and new default categories. Existing category names and notes keep their original text. Windows dialogs and system errors may use the operating system language.
+Download [Portable.zip](https://github.com/0x034e47411/Quick-Audio-File-Tagger/releases/download/v0.1.2/Portable.zip) and extract it to a writable directory. Close the previous version before replacing the executable. Open the same audio folder to reuse your project. Version 0.1.2 uses English for app controls, messages and new default categories. Existing category names and notes keep their original text. Windows dialogs and system errors may use the operating system language.
 
 ## Use
 

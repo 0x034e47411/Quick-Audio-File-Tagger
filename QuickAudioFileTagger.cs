@@ -249,7 +249,7 @@ namespace QuickAudioFileTagger
         {
             Root = Path.GetFullPath(folder);
             Json = Path.Combine(Root, ".quick-audio", "marks.json");
-            Text = "Quick Audio File Tagger · v0.1.1";
+            Text = "Quick Audio File Tagger · v0.1.2";
             Width = 1280;
             Height = 840;
             MinimumSize = new Size(1100, 760);
@@ -947,7 +947,9 @@ namespace QuickAudioFileTagger
             {
                 if ((bin & 31) == 0 && System.Threading.Interlocked.CompareExchange(ref waveLoadGeneration, 0, 0) != version)
                     return null;
-                int start = bin * frames / bins, end = (bin + 1) * frames / bins;
+                // Multiply in 64 bits before division. The resulting indices fit in the PCM buffer.
+                int start = (int)((long)bin * frames / bins);
+                int end = (int)((long)(bin + 1) * frames / bins);
                 if (end <= start)
                     end = start + 1;
                 short lm = Int16.MaxValue, lx = Int16.MinValue, rm = Int16.MaxValue, rx = Int16.MinValue;
