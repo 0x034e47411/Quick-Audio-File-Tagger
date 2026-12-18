@@ -24,7 +24,7 @@ namespace QuickAudioFileTagger
         };
         readonly CheckBox whole = new CheckBox
         {
-            Text = "整檔",
+            Text = "Whole file",
             AutoSize = true,
             Margin = new Padding(5, 7, 5, 0)
         };
@@ -41,7 +41,7 @@ namespace QuickAudioFileTagger
         {
             categories.AddRange((data.categories ?? new List<string>()).Concat(entries.SelectMany(x => x.markDetails.Select(m => m.category))).Where(x => !String.IsNullOrWhiteSpace(x)).Distinct());
             if (categories.Count == 0)
-                categories.Add("一般");
+                categories.Add("General");
             var bar = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
@@ -52,15 +52,15 @@ namespace QuickAudioFileTagger
             Controls.Add(bar);
             bar.Controls.Add(tags);
             bar.Controls.Add(whole);
-            AddButton(bar, "新增類別", () => EditCategory(false));
-            AddButton(bar, "改名", () => EditCategory(true));
-            AddButton(bar, "刪除類別", DeleteCategory);
-            bar.Controls.Add(new Label { Text = "篩選", AutoSize = true, Margin = new Padding(16, 8, 2, 0) });
+            AddButton(bar, "New category", () => EditCategory(false));
+            AddButton(bar, "Rename", () => EditCategory(true));
+            AddButton(bar, "Delete category", DeleteCategory);
+            bar.Controls.Add(new Label { Text = "Filter", AutoSize = true, Margin = new Padding(16, 8, 2, 0) });
             bar.Controls.Add(tagFilter);
-            AddButton(bar, "匯入舊標記", ImportDialog);
-            AddButton(bar, "匯出 JSON", () => Export(false));
-            AddButton(bar, "匯出 CSV", () => Export(true));
-            AddButton(bar, "開啟資料夾", () =>
+            AddButton(bar, "Import legacy tags", ImportDialog);
+            AddButton(bar, "Export JSON", () => Export(false));
+            AddButton(bar, "Export CSV", () => Export(true));
+            AddButton(bar, "Open folder", () =>
             {
                 using (var d = new FolderBrowserDialog())
                 {
@@ -81,7 +81,7 @@ namespace QuickAudioFileTagger
             tags.Items.AddRange(categories.ToArray());
             tags.SelectedItem = pick;
             tagFilter.Items.Clear();
-            tagFilter.Items.Add("所有類別");
+            tagFilter.Items.Add("All categories");
             tagFilter.Items.AddRange(categories.ToArray());
             tagFilter.SelectedIndex = categories.IndexOf(prior) + 1;
         }
@@ -103,7 +103,7 @@ namespace QuickAudioFileTagger
         {
             using (var d = new Form
             {
-                Text = rename ? "重新命名" : "新增類別",
+                Text = rename ? "Rename category" : "New category",
                 ClientSize = new Size(340, 90),
                 StartPosition = FormStartPosition.CenterParent,
                 FormBorderStyle = FormBorderStyle.FixedDialog
@@ -121,7 +121,7 @@ namespace QuickAudioFileTagger
                 };
                 var ok = new Button
                 {
-                    Text = "確定",
+                    Text = "OK",
                     Left = 250,
                     Top = 46,
                     DialogResult = DialogResult.OK
@@ -134,7 +134,7 @@ namespace QuickAudioFileTagger
                 string name = input.Text.Trim();
                 if (name.Length == 0 || categories.Contains(name, StringComparer.OrdinalIgnoreCase))
                 {
-                    MessageBox.Show("請輸入非空白且不重複的類別名稱");
+                    MessageBox.Show("Enter a unique, non-empty category name.");
                     return;
                 }
 
@@ -146,12 +146,12 @@ namespace QuickAudioFileTagger
         {
             if (categories.Count == 1)
             {
-                MessageBox.Show("請至少保留一個類別");
+                MessageBox.Show("Keep at least one category.");
                 return;
             }
 
             int count = entries.SelectMany(x => x.markDetails).Count(m => m.category == Category);
-            if (MessageBox.Show(this, "刪除「" + Category + "」及其 " + count + " 筆標記？此操作會儲存專案。", "確認刪除", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            if (MessageBox.Show(this, "Delete “" + Category + "” and all associated tags (" + count + ")? This saves the project.", "Delete category", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                 ChangeCategory(Category, null);
         }
 
@@ -202,7 +202,7 @@ namespace QuickAudioFileTagger
                 try
                 {
                     int added = ImportLegacy(d.FileName);
-                    MessageBox.Show("新增 " + added + " 筆標記。重複、找不到或同名無法辨識的項目會略過。");
+                    MessageBox.Show("Tags added: " + added + ". Duplicate, missing and ambiguous matches were skipped.");
                 }
                 catch (Exception ex)
                 {
@@ -258,7 +258,7 @@ namespace QuickAudioFileTagger
                 ResetCategories(Category);
                 dirty = true;
                 if (!Save())
-                    throw new IOException("匯入尚未儲存");
+                    throw new IOException("Imported tags have not been saved.");
             }
 
             return added;
@@ -290,7 +290,7 @@ namespace QuickAudioFileTagger
         {
             string ext = csv ? ".csv" : ".json";
             if (!String.Equals(Path.GetExtension(path), ext, StringComparison.OrdinalIgnoreCase) || String.Equals(Path.GetFullPath(path), Json, StringComparison.OrdinalIgnoreCase))
-                throw new IOException("請使用另一個符合格式的匯出檔名");
+                throw new IOException("Choose a different file with the correct extension.");
             if (csv)
                 File.WriteAllText(path, CsvText(), new UTF8Encoding(true));
             else

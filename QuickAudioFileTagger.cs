@@ -14,7 +14,7 @@ namespace QuickAudioFileTagger
 {
     public class Mark
     {
-        public string category = "一般";
+        public string category = "General";
         public bool whole;
         public double timeSeconds;
         public string note = "";
@@ -22,7 +22,7 @@ namespace QuickAudioFileTagger
 
     public class MarkRow
     {
-        public string category = "一般";
+        public string category = "General";
         public bool whole;
         public double timeSeconds;
         public string note = "";
@@ -42,7 +42,7 @@ namespace QuickAudioFileTagger
         {
             get
             {
-                return completed ? "已完成" : noBreakup ? "無標記" : markDetails.Count > 0 ? "已標記" : "未處理";
+                return completed ? "Reviewed" : noBreakup ? "Untagged" : markDetails.Count > 0 ? "Tagged" : "Pending";
             }
         }
     }
@@ -76,7 +76,7 @@ namespace QuickAudioFileTagger
             if (LMin == null || RMin == null || PeakCount <= 0 || Width < 1)
             {
                 using (var b = new SolidBrush(Color.FromArgb(150, 180, 195)))
-                    g.DrawString("正在載入音訊波形…", Font, b, 18, 18);
+                    g.DrawString("Loading waveform…", Font, b, 18, 18);
                 return;
             }
 
@@ -90,8 +90,8 @@ namespace QuickAudioFileTagger
             {
                 g.DrawString("L", f, b, 8, 5);
                 g.DrawString("R", f, b, 8, mid + 3);
-                g.DrawString("● 已儲存標記", f, savedLegendBrush, Math.Max(70, Width - 245), 5);
-                g.DrawString("┄ 未儲存標記", f, unsavedLegendBrush, Math.Max(70, Width - 125), 5);
+                g.DrawString("● Saved tag", f, savedLegendBrush, Math.Max(70, Width - 245), 5);
+                g.DrawString("┄ Unsaved tag", f, unsavedLegendBrush, Math.Max(70, Width - 125), 5);
             }
 
             using (var p = new Pen(Color.FromArgb(91, 192, 235), 1.2f))
@@ -249,7 +249,7 @@ namespace QuickAudioFileTagger
         {
             Root = Path.GetFullPath(folder);
             Json = Path.Combine(Root, ".quick-audio", "marks.json");
-            Text = "Quick Audio File Tagger · Dev";
+            Text = "Quick Audio File Tagger · v0.1.1";
             Width = 1280;
             Height = 840;
             MinimumSize = new Size(1100, 760);
@@ -308,7 +308,7 @@ namespace QuickAudioFileTagger
             split.Panel1.Controls.Add(left);
             var searchLabel = new Label
             {
-                Text = "檔案清單",
+                Text = "Audio files",
                 Dock = DockStyle.Top,
                 Height = 28,
                 Font = new Font(Font, FontStyle.Bold),
@@ -323,7 +323,7 @@ namespace QuickAudioFileTagger
             };
             left.Controls.Add(searchBar);
             search.Width = 205;
-            search.AccessibleName = "搜尋相對路徑";
+            search.AccessibleName = "Search by relative path";
             searchBar.Controls.Add(search);
             var filter = new ComboBox
             {
@@ -332,7 +332,7 @@ namespace QuickAudioFileTagger
                 FlatStyle = FlatStyle.Flat
             };
             filterValue = filter;
-            filter.Items.AddRange(new object[] { "全部", "未處理", "已標記", "無標記", "已完成" });
+            filter.Items.AddRange(new object[] { "All files", "Pending", "Tagged", "Untagged", "Reviewed" });
             filter.SelectedIndex = 0;
             searchBar.Controls.Add(filter);
             filter.SelectedIndexChanged += (s, e) => Filter((string)filter.SelectedItem);
@@ -345,11 +345,11 @@ namespace QuickAudioFileTagger
             list.BorderStyle = BorderStyle.None;
             list.BackColor = Color.FromArgb(29, 34, 42);
             list.ForeColor = Color.FromArgb(220, 228, 238);
-            list.Columns.Add("檔名", 225);
-            list.Columns.Add("格式", 55);
-            list.Columns.Add("大小", 70);
-            list.Columns.Add("類型", 0);
-            list.Columns.Add("狀態", 68);
+            list.Columns.Add("File", 197);
+            list.Columns.Add("Format", 62);
+            list.Columns.Add("Size", 70);
+            list.Columns.Add("Type", 0);
+            list.Columns.Add("Status", 86);
             left.Controls.Add(list);
             searchLabel.SendToBack();
             list.BringToFront();
@@ -380,7 +380,7 @@ namespace QuickAudioFileTagger
             };
             titleFile = new Label
             {
-                Text = "選取音檔",
+                Text = "Select an audio file",
                 Dock = DockStyle.Top,
                 Height = 26,
                 Font = new Font(Font.FontFamily, 13, FontStyle.Bold),
@@ -388,12 +388,12 @@ namespace QuickAudioFileTagger
             };
             fileMeta = new Label
             {
-                Text = "音訊標記",
+                Text = "Audio tags",
                 Dock = DockStyle.Top,
                 Height = 22,
                 ForeColor = Color.FromArgb(153, 166, 183)
             };
-            saveState.Text = "尚未儲存";
+            saveState.Text = "Unsaved";
             saveState.Dock = DockStyle.Top;
             saveState.Height = 24;
             saveState.Font = new Font(Font, FontStyle.Bold);
@@ -412,12 +412,12 @@ namespace QuickAudioFileTagger
             };
             head.Controls.Add(actions);
             actions.SendToBack();
-            AddButton(actions, "▶ 播放 / 暫停", Toggle);
+            AddButton(actions, "▶ Play / Pause", Toggle);
             foreach (Button b in actions.Controls)
                 b.BackColor = Color.FromArgb(43, 112, 174);
-            AddButton(actions, "■ 停止", () => Stop());
-            AddButton(actions, "S 標記", AddMark);
-            AddButton(actions, "↵ 確認並儲存", ConfirmAndSave);
+            AddButton(actions, "■ Stop", () => Stop());
+            AddButton(actions, "S  Tag", AddMark);
+            AddButton(actions, "↵ Review && Save", ConfirmAndSave);
             root.Controls.Add(head, 0, 0);
             var wavePanel = new Panel
             {
@@ -467,7 +467,7 @@ namespace QuickAudioFileTagger
             transport.Controls.Add(time, 1, 0);
             var loopBox = new CheckBox
             {
-                Text = "循環",
+                Text = "Loop",
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter
             };
@@ -475,7 +475,7 @@ namespace QuickAudioFileTagger
             loopBox.CheckedChanged += (s, e) => SetLoopMode(loopBox.Checked);
             var volLabel = new Label
             {
-                Text = "音量",
+                Text = "Volume",
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleRight,
                 ForeColor = Color.FromArgb(180, 190, 203)
@@ -509,7 +509,7 @@ namespace QuickAudioFileTagger
             root.Controls.Add(transport, 0, 2);
             var keyHelp = new Label
             {
-                Text = "檔案：A/D 上一檔／下一檔　Ctrl+Home/End 首檔／末檔　Enter 確認並儲存　Ctrl+S 儲存\n播放：空白鍵 暫停／繼續　Esc 停止　S 標記　Ctrl+←/→ 快退／快進 1 秒（加 Shift 為 0.1 秒）\n標記：↑/↓ 選取標記點（邊界停住）　Delete 刪除選取標記",
+                Text = "A/D  Previous / next file     Ctrl+Home/End  First / last     Enter  Review and save     Ctrl+S  Save\nSpace  Play / pause     Esc  Stop     S  Add tag     Ctrl+←/→  Seek 1 s (add Shift for 0.1 s)\n↑/↓  Select tag     Delete  Remove selected tag     1–9  Apply category",
                 Dock = DockStyle.Fill,
                 ForeColor = Color.FromArgb(190, 205, 220),
                 BackColor = Color.FromArgb(29, 34, 42),
@@ -530,7 +530,7 @@ namespace QuickAudioFileTagger
             markPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             var markTitle = new Label
             {
-                Text = "標記與備註",
+                Text = "Tags and notes",
                 Font = new Font(Font, FontStyle.Bold),
                 ForeColor = Color.White,
                 Dock = DockStyle.Fill
@@ -538,7 +538,7 @@ namespace QuickAudioFileTagger
             markPanel.Controls.Add(markTitle, 0, 0);
             var noBreakHint = new Label
             {
-                Text = "1–9 套用類別 · 勾選「整檔」可標記整份音檔",
+                Text = "Check Whole file to tag the entire track.",
                 ForeColor = Color.FromArgb(153, 166, 183),
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleRight
@@ -558,7 +558,7 @@ namespace QuickAudioFileTagger
             };
             var noteLabel = new Label
             {
-                Text = "選取標記備註",
+                Text = "Selected tag note",
                 Dock = DockStyle.Top,
                 Height = 22,
                 ForeColor = Color.FromArgb(180, 190, 203)
@@ -569,7 +569,7 @@ namespace QuickAudioFileTagger
             notePanel.Controls.Add(note);
             var del = new Button
             {
-                Text = "刪除選取標記",
+                Text = "Remove selected tag",
                 Dock = DockStyle.Top,
                 Height = 32,
                 FlatStyle = FlatStyle.Flat
@@ -683,7 +683,7 @@ namespace QuickAudioFileTagger
 
             entries = entries.OrderBy(x => x.filename, StringComparer.OrdinalIgnoreCase).ToList();
             if (entries.Count == 0)
-                throw new IOException("找不到 WAV、MP3、FLAC 或 OGG");
+                throw new IOException("No WAV, MP3, FLAC or OGG files found.");
         }
 
         void LoadMarks()
@@ -721,7 +721,7 @@ namespace QuickAudioFileTagger
             }
             catch (Exception ex)
             {
-                throw new IOException("標記檔讀取失敗：" + ex.Message);
+                throw new IOException("Could not load tags: " + ex.Message);
             }
         }
 
@@ -730,7 +730,7 @@ namespace QuickAudioFileTagger
             ApplyFilter(activeFilter);
         }
 
-        string activeFilter = "全部";
+        string activeFilter = "All files";
         ComboBox filterValue;
         void UpdateCurrent()
         {
@@ -756,7 +756,7 @@ namespace QuickAudioFileTagger
             ListViewItem selected = null;
             foreach (var x in entries)
             {
-                bool include = (tagFilter.SelectedIndex <= 0 || x.markDetails.Any(m => m.category == tagFilter.Text)) && (f == "全部" || (f == "未處理" && !x.completed && x.markDetails.Count == 0) || (f == "已標記" && x.markDetails.Count > 0) || (f == "無標記" && x.markDetails.Count == 0) || (f == "已完成" && x.completed)) && (String.IsNullOrWhiteSpace(search.Text) || x.filename.IndexOf(search.Text, StringComparison.OrdinalIgnoreCase) >= 0 || x.guid.IndexOf(search.Text, StringComparison.OrdinalIgnoreCase) >= 0);
+                bool include = (tagFilter.SelectedIndex <= 0 || x.markDetails.Any(m => m.category == tagFilter.Text)) && (f == "All files" || (f == "Pending" && !x.completed && x.markDetails.Count == 0) || (f == "Tagged" && x.markDetails.Count > 0) || (f == "Untagged" && x.markDetails.Count == 0) || (f == "Reviewed" && x.completed)) && (String.IsNullOrWhiteSpace(search.Text) || x.filename.IndexOf(search.Text, StringComparison.OrdinalIgnoreCase) >= 0 || x.guid.IndexOf(search.Text, StringComparison.OrdinalIgnoreCase) >= 0);
                 if (!include)
                     continue;
                 var i = new ListViewItem(x.filename);
@@ -783,7 +783,7 @@ namespace QuickAudioFileTagger
         {
             if (!dirty)
                 return true;
-            var r = MessageBox.Show("目前檔案有尚未儲存的變更。\n是：儲存；否：放棄；取消：留在此檔。", "未儲存標記", MessageBoxButtons.YesNoCancel);
+            var r = MessageBox.Show("Save changes to this file?\nYes saves changes. No discards them. Cancel keeps this file open.", "Unsaved tags", MessageBoxButtons.YesNoCancel);
             if (r == DialogResult.Cancel)
                 return false;
             if (r == DialogResult.Yes)
@@ -814,7 +814,7 @@ namespace QuickAudioFileTagger
             note.Text = "";
             loadingNote = false;
             titleFile.Text = x.filename;
-            fileMeta.Text = "預覽 48 kHz · " + x.rpmRange + "    " + x.throttle + "    " + x.group;
+            fileMeta.Text = "48 kHz preview · " + x.rpmRange + "    " + x.throttle + "    " + x.group;
             LoadWave(Path.Combine(Root, x.samplePath ?? x.filename));
             RefreshMarks();
             RefreshWave();
@@ -866,7 +866,7 @@ namespace QuickAudioFileTagger
                         if (failure != null)
                         {
                             pendingLoopPlayback = false;
-                            MessageBox.Show("音檔載入失敗：" + failure.Message);
+                            MessageBox.Show("Could not load audio: " + failure.Message);
                             return;
                         }
 
@@ -908,7 +908,7 @@ namespace QuickAudioFileTagger
         WaveData DecodeWave(byte[] bytes, int version)
         {
             if (bytes.Length < 12 || Encoding.ASCII.GetString(bytes, 0, 4) != "RIFF" || Encoding.ASCII.GetString(bytes, 8, 4) != "WAVE")
-                throw new InvalidDataException("不是有效的 RIFF/WAVE 音檔。");
+                throw new InvalidDataException("Invalid RIFF/WAVE file.");
             int p = 12, channels = 0, bits = 0, format = 0, rate = 0, blockAlign = 0, dataStart = -1, dataLength = 0;
             while (p + 8 <= bytes.Length)
             {
@@ -917,11 +917,11 @@ namespace QuickAudioFileTagger
                 string id = Encoding.ASCII.GetString(bytes, p, 4);
                 int n = BitConverter.ToInt32(bytes, p + 4), z = p + 8;
                 if (n < 0 || z + (long)n > bytes.Length)
-                    throw new InvalidDataException("WAV 區塊長度錯誤。");
+                    throw new InvalidDataException("Invalid WAV chunk length.");
                 if (id == "fmt ")
                 {
                     if (n < 16)
-                        throw new InvalidDataException("WAV fmt 區塊長度不足。");
+                        throw new InvalidDataException("WAV fmt chunk is too short.");
                     format = BitConverter.ToInt16(bytes, z);
                     channels = BitConverter.ToInt16(bytes, z + 2);
                     rate = BitConverter.ToInt32(bytes, z + 4);
@@ -938,7 +938,7 @@ namespace QuickAudioFileTagger
             }
 
             if (dataStart < 0 || format != 1 || channels != 2 || bits != 16 || rate != 48000 || blockAlign != 4 || dataLength < 4 || dataLength % 4 != 0)
-                throw new InvalidDataException("僅支援 48 kHz、stereo、PCM16 WAV。");
+                throw new InvalidDataException("Preview requires 48 kHz stereo PCM16 WAV.");
             byte[] pcm = new byte[dataLength];
             Buffer.BlockCopy(bytes, dataStart, pcm, 0, dataLength);
             int frames = dataLength / 4, bins = Math.Min(4096, frames);
@@ -986,9 +986,9 @@ namespace QuickAudioFileTagger
         string PlaybackPath()
         {
             if (mciOpen)
-                throw new IOException("MCI 播放別名尚未釋放，拒絕覆寫播放暫存檔。");
+                throw new IOException("The playback device is still in use. Cannot overwrite temporary audio.");
             if (!CleanupPlaybackTemp())
-                throw new IOException("舊的播放暫存檔仍無法刪除，已停止本次播放。");
+                throw new IOException("Playback stopped because the previous temporary file could not be removed.");
             byte[] bytes = (byte[])preview.Clone();
             int at = 12;
             bool foundData = false;
@@ -997,7 +997,7 @@ namespace QuickAudioFileTagger
                 string id = Encoding.ASCII.GetString(bytes, at, 4);
                 int size = BitConverter.ToInt32(bytes, at + 4), start = at + 8;
                 if (size < 0 || start + (long)size > bytes.Length)
-                    throw new Exception("WAV 區塊長度錯誤");
+                    throw new Exception("Invalid WAV chunk length");
                 if (id == "data")
                 {
                     double gain = volume.Value / 100.0;
@@ -1018,7 +1018,7 @@ namespace QuickAudioFileTagger
             }
 
             if (!foundData)
-                throw new InvalidDataException("WAV 找不到 data 區塊。");
+                throw new InvalidDataException("Missing WAV data chunk.");
             string p = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".wav");
             using (var fs = new FileStream(p, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
@@ -1033,7 +1033,7 @@ namespace QuickAudioFileTagger
         {
             var message = new StringBuilder(256);
             mciGetErrorString(rc, message, message.Capacity);
-            MessageBox.Show("播放器錯誤：" + message + "（MCI " + rc + "；" + command + "）", "播放失敗");
+            MessageBox.Show("Player error: " + message + " (MCI " + rc + ", " + command + ")", "Playback failed");
         }
 
         bool Mci(string command)
@@ -1082,7 +1082,7 @@ namespace QuickAudioFileTagger
             }
             catch (Exception ex)
             {
-                MessageBox.Show("無法準備播放音檔：" + ex.Message, "播放失敗");
+                MessageBox.Show("Could not prepare audio: " + ex.Message, "Playback failed");
                 if (mciOpen)
                     Stop();
                 else
@@ -1103,7 +1103,7 @@ namespace QuickAudioFileTagger
             int endMs;
             if (!Int32.TryParse(length.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out endMs) || endMs <= 0)
             {
-                MessageBox.Show("MCI 回傳無效的 WAV 長度：" + length, "播放失敗");
+                MessageBox.Show("MCI returned an invalid WAV duration: " + length, "Playback failed");
                 Stop();
                 return false;
             }
@@ -1254,7 +1254,7 @@ namespace QuickAudioFileTagger
 
         void WaveOutError(string operation, uint code)
         {
-            MessageBox.Show("音訊輸出錯誤：" + operation + "（waveOut " + code + "）", "播放失敗");
+            MessageBox.Show("Audio output error: " + operation + " (waveOut " + code + ")", "Playback failed");
         }
 
         bool StartLoopPlayback(double seconds)
@@ -1288,7 +1288,7 @@ namespace QuickAudioFileTagger
             if (rc != 0)
             {
                 waveOutHandle = IntPtr.Zero;
-                WaveOutError("開啟輸出裝置", rc);
+                WaveOutError("Open output device", rc);
                 loopPcmPin.Free();
                 loopPcm = null;
                 return false;
@@ -1313,7 +1313,7 @@ namespace QuickAudioFileTagger
                 rc = waveOutPrepareHeader(waveOutHandle, loopHeaderTail, headerSize);
                 if (rc != 0)
                 {
-                    WaveOutError("準備起始片段", rc);
+                    WaveOutError("Prepare initial segment", rc);
                     StopWaveOutput();
                     return false;
                 }
@@ -1326,7 +1326,7 @@ namespace QuickAudioFileTagger
             rc = waveOutPrepareHeader(waveOutHandle, loopHeaderRepeat, headerSize);
             if (rc != 0)
             {
-                WaveOutError("準備循環緩衝區", rc);
+                WaveOutError("Prepare loop buffer", rc);
                 StopWaveOutput();
                 return false;
             }
@@ -1337,7 +1337,7 @@ namespace QuickAudioFileTagger
                 rc = waveOutWrite(waveOutHandle, loopHeaderTail, headerSize);
                 if (rc != 0)
                 {
-                    WaveOutError("排入起始片段", rc);
+                    WaveOutError("Queue initial segment", rc);
                     StopWaveOutput();
                     return false;
                 }
@@ -1346,7 +1346,7 @@ namespace QuickAudioFileTagger
             rc = waveOutWrite(waveOutHandle, loopHeaderRepeat, headerSize);
             if (rc != 0)
             {
-                WaveOutError("啟動循環緩衝區", rc);
+                WaveOutError("Start loop buffer", rc);
                 StopWaveOutput();
                 return false;
             }
@@ -1368,7 +1368,7 @@ namespace QuickAudioFileTagger
             uint reset = waveOutReset(waveOutHandle);
             if (reset != 0)
             {
-                WaveOutError("停止輸出", reset);
+                WaveOutError("Stop output", reset);
                 return false;
             }
 
@@ -1379,7 +1379,7 @@ namespace QuickAudioFileTagger
                     uint rc = waveOutUnprepareHeader(waveOutHandle, loopHeaderRepeat, size);
                     if (rc != 0)
                     {
-                        WaveOutError("釋放循環緩衝區", rc);
+                        WaveOutError("Release loop buffer", rc);
                         return false;
                     }
 
@@ -1397,7 +1397,7 @@ namespace QuickAudioFileTagger
                     uint rc = waveOutUnprepareHeader(waveOutHandle, loopHeaderTail, size);
                     if (rc != 0)
                     {
-                        WaveOutError("釋放起始片段", rc);
+                        WaveOutError("Release initial segment", rc);
                         return false;
                     }
 
@@ -1411,7 +1411,7 @@ namespace QuickAudioFileTagger
             uint close = waveOutClose(waveOutHandle);
             if (close != 0)
             {
-                WaveOutError("關閉輸出裝置", close);
+                WaveOutError("Close output device", close);
                 return false;
             }
 
@@ -1453,7 +1453,7 @@ namespace QuickAudioFileTagger
             uint rc = waveOutPause(waveOutHandle);
             if (rc != 0)
             {
-                WaveOutError("暫停輸出", rc);
+                WaveOutError("Pause output", rc);
                 return;
             }
 
@@ -1468,7 +1468,7 @@ namespace QuickAudioFileTagger
             uint rc = waveOutRestart(waveOutHandle);
             if (rc != 0)
             {
-                WaveOutError("繼續輸出", rc);
+                WaveOutError("Resume output", rc);
                 return;
             }
 
@@ -1513,7 +1513,7 @@ namespace QuickAudioFileTagger
             }
             catch (Exception ex)
             {
-                MessageBox.Show("無法刪除播放暫存檔：" + playbackTemp + Environment.NewLine + ex.Message + "。本次播放已停止，沒有沿用舊內容。", "播放暫存檔清理失敗");
+                MessageBox.Show("Cannot remove temporary playback file: " + playbackTemp + Environment.NewLine + ex.Message + ". Playback stopped. Old audio was not reused.", "Temporary file cleanup failed");
                 return false;
             }
         }
@@ -1688,7 +1688,7 @@ namespace QuickAudioFileTagger
             if (current != null)
             {
                 foreach (var m in current.markDetails)
-                    markList.Items.Add(m.category + " · " + (m.whole ? "整檔" : m.timeSeconds.ToString("0.000", CultureInfo.InvariantCulture) + " s") + "    " + m.note);
+                    markList.Items.Add(m.category + " · " + (m.whole ? "Whole file" : m.timeSeconds.ToString("0.000", CultureInfo.InvariantCulture) + " s") + "    " + m.note);
             }
 
             if (desired >= 0 && desired < markList.Items.Count)
@@ -1756,13 +1756,13 @@ namespace QuickAudioFileTagger
                 return;
             if (current == null)
             {
-                saveState.Text = "尚未選取音檔";
+                saveState.Text = "No file selected";
                 return;
             }
 
             bool unsaved = dirty || !currentPersisted;
-            string kind = current.noBreakup ? "無標記" : current.markDetails.Count > 0 ? "已標記 " + current.markDetails.Count + " 筆標記" : "尚未標記";
-            saveState.Text = (unsaved ? "● 尚未儲存" : "✓ 已儲存") + "　|　" + kind + (current.completed ? "　|　已確認" : "");
+            string kind = current.noBreakup ? "Untagged" : current.markDetails.Count > 0 ? "Tags: " + current.markDetails.Count : "No tags yet";
+            saveState.Text = (unsaved ? "● Unsaved" : "✓ Saved") + " | " + kind + (current.completed ? "  /  Reviewed" : "");
             saveState.ForeColor = unsaved ? Color.FromArgb(255, 169, 77) : Color.FromArgb(73, 208, 167);
             saveState.BackColor = unsaved ? Color.FromArgb(58, 43, 27) : Color.FromArgb(28, 50, 44);
         }
@@ -1777,8 +1777,8 @@ namespace QuickAudioFileTagger
             Color fore = mark.saved ? Color.FromArgb(73, 208, 167) : Color.FromArgb(255, 169, 77);
             using (var b = new SolidBrush(back))
                 e.Graphics.FillRectangle(b, e.Bounds);
-            string state = mark.saved ? "● 已儲存" : "┄ 未儲存";
-            string text = mark.category + " · " + (mark.whole ? "整檔" : mark.timeSeconds.ToString("0.000", CultureInfo.InvariantCulture) + " s") + "   " + state + (String.IsNullOrWhiteSpace(mark.note) ? "" : "   " + mark.note);
+            string state = mark.saved ? "● Saved" : "┄ Unsaved";
+            string text = mark.category + " · " + (mark.whole ? "Whole file" : mark.timeSeconds.ToString("0.000", CultureInfo.InvariantCulture) + " s") + "   " + state + (String.IsNullOrWhiteSpace(mark.note) ? "" : "   " + mark.note);
             TextRenderer.DrawText(e.Graphics, text, e.Font, e.Bounds, fore, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             e.DrawFocusRectangle();
         }
@@ -1885,7 +1885,7 @@ namespace QuickAudioFileTagger
             }
             catch (Exception ex)
             {
-                MessageBox.Show("儲存標記失敗：" + ex.Message, "儲存失敗");
+                MessageBox.Show("Could not save tags: " + ex.Message, "Save failed");
                 UpdateSaveState();
                 return false;
             }
@@ -2089,7 +2089,7 @@ namespace QuickAudioFileTagger
                 string folder;
                 using (var dialog = new FolderBrowserDialog
                 {
-                    Description = "選擇音訊資料夾",
+                    Description = "Choose an audio folder",
                     ShowNewFolderButton = false
                 }
 
@@ -2109,7 +2109,7 @@ namespace QuickAudioFileTagger
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "啟動失敗");
+                MessageBox.Show(ex.Message, "Startup failed");
             }
         }
     }

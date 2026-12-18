@@ -1,16 +1,20 @@
-﻿# Quick Audio File Tagger
+# Quick Audio File Tagger
 
-Local Windows development build based on the 2026-12-16 20:12:51 Taiwan-time SF25BreakupMarker.cs snapshot. The user interface is in Traditional Chinese. No game assets are included.
+An English Windows app for reviewing audio by ear, marking timestamps and tagging whole files. No game assets are included.
+
+## Download and upgrade
+
+Download [Portable.zip](https://github.com/0x034e47411/Quick-Audio-File-Tagger/releases/download/v0.1.1/Portable.zip) and extract it to a writable directory. Close the previous version before replacing the executable. Open the same audio folder to reuse your project. Version 0.1.1 uses English for app controls, messages and new default categories. Existing category names and notes keep their original text. Windows dialogs and system errors may use the operating system language.
 
 ## Use
 
-Run QuickAudioFileTagger.exe on Windows with .NET Framework 4.8 and Media Foundation. Select a writable folder or drag a folder onto the executable. The app recursively scans WAV, MP3, FLAC and OGG Vorbis. It skips linked directories. The Open Folder button starts another window. Avoid editing one directory in two windows.
+Run QuickAudioFileTagger.exe on Windows with .NET Framework 4.8 and Media Foundation. Select a writable folder or drag a folder onto the executable. The app recursively scans WAV, MP3, FLAC and OGG Vorbis. It skips linked directories. The **Open folder** button starts another window. Avoid editing one directory in two windows.
 
 1. Search by relative path and filter by status or category. Choose a file and click the waveform or use the seek slider. Space toggles playback and Esc stops it. The loop checkbox enables repeat playback.
-2. Choose or create a category. Press S for a point tag, or enable 整檔 first for a whole-file tag. Add more tags as needed. The note box edits the selected assignment. Category creation, renaming, confirmed deletion and imported changes save the entire project immediately. Deleting a category also deletes its assignments.
+2. Choose or create a category. Press S for a point tag, or enable **Whole file** first for a whole-file tag. Add more tags as needed. The note box edits the selected assignment. Category creation, renaming, confirmed deletion and imported changes save the entire project immediately. Deleting a category also deletes its assignments.
 3. Press Ctrl+S to save, or Enter to mark the file reviewed and save. The project is stored in .quick-audio/marks.json under the chosen folder. The previous save becomes marks.json.bak. To restore it, close the app and keep a separate copy of the current file before restoring the backup. Moving or renaming an audio file changes its identity.
 4. Export JSON for the saved project or CSV for one row per tag, including a blank row for untagged files. Whole-file tags have an empty seconds cell. CSV prefixes formula-like text with an apostrophe. JSON retains the original text.
-5. Import legacy SF25 marks.json with 匯入舊標記. Relative paths take priority, followed by a unique filename. Missing or ambiguous matches are skipped. Points use SF25 Breakup and noBreakup becomes SF25 No Breakup. Do not use this command to open a project from a different general-purpose tagger.
+5. Import legacy SF25 marks.json with **Import legacy tags**. Relative paths take priority, followed by a unique filename. Missing or ambiguous matches are skipped. Points use SF25 Breakup and noBreakup becomes SF25 No Breakup. Do not use this command to open a project from a different general-purpose tagger.
 
 ## Shortcuts
 

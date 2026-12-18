@@ -75,7 +75,7 @@ namespace QuickAudioFileTagger
             if (source.WaveFormat.Channels == 1)
                 source = new MonoToStereoSampleProvider(source);
             if (source.WaveFormat.Channels != 2)
-                throw new IOException("僅支援單聲道或雙聲道");
+                throw new IOException("Only mono and stereo audio are supported.");
             if (source.WaveFormat.SampleRate != 48000)
                 source = new WdlResamplingSampleProvider(source, 48000);
             var pcm = new SampleToWaveProvider16(source);
@@ -90,7 +90,7 @@ namespace QuickAudioFileTagger
                         if (generation != waveLoadGeneration || IsDisposed)
                             return null;
                         if (output.Length + n > 268435456)
-                            throw new IOException("預覽超過 256 MiB");
+                            throw new IOException("Decoded preview exceeds 256 MiB.");
                         writer.Write(block, 0, n);
                     }
                 }

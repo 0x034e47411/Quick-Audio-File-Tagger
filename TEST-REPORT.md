@@ -1,11 +1,14 @@
-﻿# 本機測試紀錄
+# Quick Audio File Tagger v0.1.1 test report
 
-基準為 2026-12-16 20:12:51 的 SF25BreakupMarker.cs，SHA-256 為 940E2625CC68C183040C5A0E3405D1EE98337D38677194E225991088A2FD9FAC。
-2026-12-18 測試 EXE 的 SHA-256 為 E518676B75797C04DBD8355A549075A4124A14DD1899D5283ABDBC086568602B。
+Windows local run, 2026-12-18. English preview executable SHA-256:
 
-tests/results.txt 有 101 個 PASS 行，包含不同音檔的重複斷言。測試透過反射操作實際 WinForms 表單與快捷鍵處理函式，刪除類別則對測試視窗的確認對話框分別選否與是。未以實體鍵盤逐鍵操作。
+5A773C365E027B9B5408B3B06CACF4D6B8F9A68962B6697A4CF75354BC7217F9
 
-- 單獨複製 EXE 至測試資料夾，無外部 DLL。五個 0.4 秒合成音檔含子資料夾同名 play.wav。WAV、FLAC、OGG 預覽 0.400 秒，MP3 0.458229 秒。最初 20 ms 容差未通過 MP3，最終僅 MP3 使用 80 ms 容差以判斷能否解碼。未證實跨播放器時間點一致性。
-- 每檔檢查 MCI 開啟、暫停、繼續與停止。另測循環與暫停。程式音量設為零，沒有主觀聽感驗證。
-- 每檔寫入 0.125 秒標記及不同備註。另測整檔多標籤、分類改名與篩選、取消及確認刪除、搜尋、文字輸入保護、舊 JSON 三種記錄與重複匯入、重開備註、CSV/JSON 讀回、備份與音檔雜湊。匯出測試直接呼叫檔案寫入函式。
-- 只驗證本機合成樣本。未涵蓋所有編碼變體、大量長音檔、不同 DPI 或其他 Windows 設備。
+Built from the 2026-12-16 20:12:51 marker baseline. The baseline source SHA-256 was 940E2625CC68C183040C5A0E3405D1EE98337D38677194E225991088A2FD9FAC.
+
+The log in tests/results.txt contains 101 passing checks, including repetitions across files. The harness loads the standalone EXE, calls WinForms handlers through reflection and selects both responses in the category deletion dialog. It does not simulate every physical keypress.
+
+- Five generated 400 ms samples include two files named play.wav in separate directories. WAV, OGG and FLAC decoded to 400 ms. MP3 decoded to 458.2 ms. The MP3 tolerance is 80 ms because the original 20 ms check failed. Other formats use 20 ms. Cross-player timing is unverified.
+- Checked playback, pause, resume and stop for each file, plus loop playback and pause. Application gain was zero. This does not establish listening quality.
+- Saved a 125 ms point and distinct notes per file. Checked whole-file tags, categories, search, text input protection, legacy import, duplicate avoidance, persistence, CSV and JSON output, backups and unchanged audio hashes. Export tests call the file writers directly.
+- Inspected the English main window at its default size. Other DPI settings, long recordings, additional codecs and other PCs were not tested.
